@@ -1,10 +1,13 @@
 # 06 — Implementation Plan
 
 ## 1. Phases
-Built 2026-11-29 via TDD: assess → keccak+selectors → probe → rpc+cli → package/docs. Complete.
+Built 2026-11-29 via TDD: assess → keccak+selectors → probe → rpc+cli → package/docs. Honeypot buy/sell
+simulation added 2026-11-29 (`contracts/HoneypotSim.sol` → `src/honeypot.ts`, `--honeypot` flag),
+live-verified on mainnet. Complete.
 
 ## 2. Remaining tasks
-Full honeypot buy/sell simulation (forking provider); a one-input web page; the paid flagged-contract feed/API; multi-chain beyond EVM.
+Honeypot sim beyond Uniswap V2 / mainnet (V3, other DEXes/chains); a one-input web page; the paid
+flagged-contract feed/API; liquidity-lock + holder-distribution checks.
 
 ## 3. Dependencies and sequencing
 The feed/API (the real business) depends on the free tool getting organic distribution first.
@@ -19,10 +22,13 @@ CLI/library; revert via npm/git.
 Crowded (GoPlus/Token Sniffer/Honeypot.is) → compete on being free/fast/clean + the accumulated dataset. Adversarial contracts evolve → maintain the selector list.
 
 ## 7. Definition of done
-16/16 tests, tsc clean, live-verified against real USDT, ship-check clean. Met.
+24/24 tests, tsc clean, live-verified against real USDT (static checks) and SHIB/PEPE/LINK/UNI (honeypot
+sim buys+sells with ~0.6% round-trip loss = V2 fee), ship-check clean. Met.
 
 ## 8. Decision log (declined work)
-Declined for MVP: full honeypot simulation (hard, needs forking provider — marked "not run" rather than faked); ML scoring; a keccak dependency (wrote a vector-verified one instead).
+Declined: ML scoring; a keccak/ethers dependency (wrote a vector-verified keccak + zero-dep ABI codec
+instead). Honeypot sim scoped to Uniswap V2 + mainnet first (V3/other chains deferred); the round-trip
+sell-tax estimate is approximate (includes fees/slippage), so only a clearly-high loss is flagged.
 
 ## 9. Links
 `01-product-requirement.md`, `02-technical-requirement.md`
