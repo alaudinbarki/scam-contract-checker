@@ -6,7 +6,8 @@ None. Stateless; reads public chain state per invocation. (A flagged-contract da
 ## 2. Entities
 `Facts` (hasCode, ownerCanMint/Pause/Blacklist/SetFees, isProxy, sellSimFailed?, sellTaxBps?, honeypotChecked),
 `Verdict` (level, reasons[], signals[]). Honeypot sim: `SimRaw` (valueIn, buyOk, bought, sellOk, recovered)
-and `HoneypotResult` (honeypotChecked, buyOk, sellSimFailed, roundTripLossBps?, sellTaxBps?, note). In-memory only.
+and `HoneypotResult` (honeypotChecked, buyOk, sellSimFailed, roundTripLossBps?, sellTaxBps?, dex?, note);
+`ChainConfig` (name, chainId, wrappedNative, v2Router?, v3Router?, liveVerified) in `src/chains.ts`. In-memory only.
 
 ## 3. Relationships
 `assess(facts) → verdict`; `scanSelectors(bytecode) → partial facts`.

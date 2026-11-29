@@ -2,17 +2,20 @@
 /**
  * rugcheck — instant rug/honeypot risk verdict for an EVM token/contract.
  *
- *   rugcheck <address> --rpc <https-json-rpc-url> [--honeypot]
+ *   rugcheck <address> --rpc <url> [--honeypot] [--chain ethereum] [--dex auto]
+ *                      [--v2-router 0x..] [--v3-router 0x..] [--wrapped 0x..]
  *
- * --honeypot runs a REAL buy+sell simulation (Uniswap V2, mainnet; needs an RPC
- * that supports eth_call state overrides). Heuristic risk signals, NOT financial
- * advice. Exits 1 on a "danger" verdict.
+ * --honeypot runs a REAL buy+sell simulation (Uniswap V2 and/or V3; needs an RPC
+ * that supports eth_call state overrides). --chain selects the DEX/wrapped config
+ * (ethereum|base|arbitrum|optimism|polygon|bsc); --dex picks v2|v3|auto. Heuristic
+ * risk signals, NOT financial advice. Exits 1 on a "danger" verdict.
  */
 
 import { gatherFacts } from "./probe.js";
 import { assess, type Level } from "./assess.js";
 import { makeRpcCall } from "./rpc.js";
-import { simulateHoneypot } from "./honeypot.js";
+import { simulateHoneypot, type Dex } from "./honeypot.js";
+import { resolveChain } from "./chains.js";
 
 const ICON: Record<Level, string> = { safe: "🟢", caution: "🟡", danger: "🔴" };
 
@@ -34,11 +37,24 @@ async function main(argv: string[]): Promise<void> {
 
   let honeypotNote: string | undefined;
   if (argv.includes("--honeypot")) {
-    const h = await simulateHoneypot(address, { rpcCall });
+    const chainName = getFlag(argv, "--chain") ?? "ethereum";
+    const dex = (getFlag(argv, "--dex") as Dex | undefined) ?? "auto";
+    const chain = resolveChain(chainName); // throws on unknown chain
+    if (!chain.liveVerified) {
+      process.stderr.write(`[rugcheck] note: '${chain.name}' DEX config is a provided default (not live-verified here). Confirm router/wrapped match your RPC, or override with --v2-router/--v3-router/--wrapped.\n`);
+    }
+    const h = await simulateHoneypot(address, {
+      rpcCall,
+      chain: chainName,
+      dex,
+      v2Router: getFlag(argv, "--v2-router"),
+      v3Router: getFlag(argv, "--v3-router"),
+      wrapped: getFlag(argv, "--wrapped"),
+    });
     facts.honeypotChecked = h.honeypotChecked;
     facts.sellSimFailed = h.sellSimFailed;
     if (h.sellTaxBps !== undefined) facts.sellTaxBps = h.sellTaxBps;
-    honeypotNote = `honeypot sim: ${h.note}`;
+    honeypotNote = `honeypot sim (${chainName}/${dex}): ${h.note}`;
   }
 
   const v = assess(facts);

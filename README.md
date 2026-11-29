@@ -6,8 +6,10 @@
 ```bash
 npm install && npm run build
 node dist/cli.js 0xYourTokenAddress --rpc https://your-evm-rpc
-# add --honeypot for a REAL buy+sell simulation:
+# add --honeypot for a REAL buy+sell simulation (Uniswap V2 and/or V3):
 node dist/cli.js 0xYourTokenAddress --rpc https://your-evm-rpc --honeypot
+# other chains + pick the DEX:
+node dist/cli.js 0xToken --rpc https://base-rpc.example --honeypot --chain base --dex v3
 # or: ETH_RPC_URL=... node dist/cli.js 0x...
 ```
 
@@ -26,21 +28,39 @@ The verdict takes the **highest severity** signal and lists every reason.
 
 ## How the honeypot sim works
 
-`--honeypot` deploys a tiny simulator ([`contracts/HoneypotSim.sol`](contracts/HoneypotSim.sol)) via a
-single `eth_call` with **no `to`** (contract creation), funds the caller with a **state override**, and
-sets `value` to a small buy amount. The constructor buys the token for ETH, then tries to sell it all
-back, and returns `{valueIn, buyOk, bought, sellOk, recovered}` via assembly. No third-party API — it
-runs against **your own RPC**. Verified live on mainnet (SHIB/PEPE/LINK/UNI buy+sell with ~0.6%
-round-trip loss = Uniswap V2's 2×0.3% fee).
+`--honeypot` deploys a tiny simulator ([`contracts/HoneypotSim.sol`](contracts/HoneypotSim.sol) for
+Uniswap V2, [`contracts/HoneypotSimV3.sol`](contracts/HoneypotSimV3.sol) for V3) via a single `eth_call`
+with **no `to`** (contract creation), funds the caller with a **state override**, and sets `value` to a
+small buy amount. The constructor buys the token for native, then tries to sell it all back, and returns
+`{valueIn, buyOk, bought, sellOk, recovered}` via assembly. V3 tries fee tiers 3000/10000/500/100 to find
+a pool. No third-party API — it runs against **your own RPC**.
 
-**Requires:** an RPC that supports `eth_call` state overrides (Geth/Erigon/Alchemy/Infura and many
-public nodes do), Uniswap-V2-style liquidity, Ethereum mainnet by default. If the buy fails (no V2
-liquidity) the sim reports sellability **UNVERIFIED** rather than a false pass.
+### Chains & DEX
+`--chain` selects the DEX/wrapped-native config, `--dex v2|v3|auto` picks the venue (`auto` = V2 then V3).
+Override any address with `--v2-router` / `--v3-router` / `--wrapped`.
+
+| Chain | V2 | V3 | Live-verified here |
+|---|---|---|---|
+| ethereum (default) | ✓ | ✓ | ✅ |
+| base | ✓ | ✓ | ✅ |
+| arbitrum | ✓ | ✓ | ✅ |
+| bsc (PancakeSwap V2) | ✓ | — | ✅ |
+| optimism | — | ✓ | config default (verify / override) |
+| polygon | — | ✓ | config default (verify / override) |
+
+_Live-verified = this repo's author ran a real buy+sell on it (e.g. Ethereum USDC/PEPE via V3, Base
+USDbC via V3, Arbitrum USDC via V3, BSC CAKE via Pancake V2 — all ~0.5–0.6% round-trip = the pool fee).
+Non-verified chains ship best-known defaults; confirm them for your RPC or override._
+
+**Requires:** an RPC that supports `eth_call` state overrides (Geth/Erigon/Alchemy/Infura and many public
+nodes do). If the buy fails (no liquidity on the chosen DEX) the sim reports sellability **UNVERIFIED**
+rather than a false pass.
 
 ## What it does NOT do (honest limits)
 
-- Honeypot sim is **Uniswap V2 + mainnet** only for now; V3-only tokens / other chains / other DEXes are
-  fast-follow. The round-trip loss includes pool fees + slippage, so the sell-tax estimate is approximate.
+- Honeypot sim covers **Uniswap V2 + V3** (and PancakeSwap V2 on BSC); other DEX families and
+  optimism/polygon defaults aren't live-verified here. The round-trip loss includes pool fees + slippage,
+  so the sell-tax estimate is approximate.
 - Without `--honeypot`, sellability is **unverified** and a token is never called "safe" on that basis alone.
 - The selector scan is a **cheap heuristic**: obfuscated/renamed powers can be missed, and a raw
   4-byte match can occasionally false-positive. Treat the result as a first filter.
@@ -53,9 +73,9 @@ liquidity) the sim reports sellability **UNVERIFIED** rather than a false pass.
 `assess(facts)` (pure verdict) ← `gatherFacts(address, {rpcCall})` (bytecode + EIP-1967 slot) +
 `simulateHoneypot(address, {rpcCall})` (deployless buy+sell via `eth_call` + state override) ←
 `makeRpcCall(url)` (JSON-RPC over fetch). Selectors are derived from signatures with a built-in,
-vector-verified keccak-256 (no deps). The simulator's creation bytecode lives in
-`src/honeypot-bytecode.ts` (compiled from `contracts/HoneypotSim.sol` with solc 0.8.26). A web UI is a
-documented fast-follow.
+vector-verified keccak-256 (no deps). Per-chain DEX config lives in `src/chains.ts`; the simulators'
+creation bytecode in `src/honeypot-bytecode.ts` (compiled from `contracts/HoneypotSim.sol` and
+`contracts/HoneypotSimV3.sol` with solc 0.8.26). A web UI is a documented fast-follow.
 
 ## Develop
 

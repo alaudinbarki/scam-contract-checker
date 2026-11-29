@@ -7,10 +7,12 @@ No GUI. One CLI command: `rugcheck <address> --rpc <url>`. A one-input web page 
 ### Journey 1 — check a token
 address + RPC → `gatherFacts` (eth_getCode → selector scan; EIP-1967 slot → proxy?) → `assess` → prints
 level + reasons + notes; exits 1 on danger.
-### Journey 2 — honeypot simulation (`--honeypot`)
-`simulateHoneypot` deploys the simulator via one `eth_call` (no `to`, state-override funds the caller),
-which buys the token for ETH then tries to sell it back. Sell reverts → danger (honeypot); heavy
-round-trip loss → high sell tax; buy fails (no V2 liquidity) → sellability UNVERIFIED (not flagged).
+### Journey 2 — honeypot simulation (`--honeypot [--chain] [--dex]`)
+`simulateHoneypot` resolves the chain's DEX config, then deploys the V2 and/or V3 simulator via one
+`eth_call` each (no `to`, state-override funds the caller), buying the token for native then selling it
+back. `--dex auto` tries V2 then V3 and returns the first venue where a sell was actually tested. Sell
+reverts → danger (honeypot); heavy round-trip loss → high sell tax; buy fails on all tried venues
+(no liquidity) → sellability UNVERIFIED (not flagged).
 
 ## 3. States every view must handle
 safe / caution / danger; no-code address (danger); RPC error (fatal, exit 1); honeypot-not-checked (noted).
