@@ -1,0 +1,22 @@
+{
+  "name": "rugcheck-lite",
+  "version": "0.1.0",
+  "description": "Paste a token/contract address → instant rug/honeypot risk verdict (safe/caution/danger) from deterministic on-chain checks. OSS, minimal deps.",
+  "type": "module",
+  "bin": { "rugcheck": "dist/cli.js" },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "tsc",
+    "test": "node --import tsx --test test/*.test.ts",
+    "prepublishOnly": "npm run build"
+  },
+  "engines": { "node": ">=18" },
+  "keywords": ["crypto", "token", "honeypot", "rug-pull", "evm", "security", "scanner"],
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}
