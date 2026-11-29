@@ -29,10 +29,9 @@ Deterministic over gathered facts; no network except the user-supplied RPC; kecc
 
 ## 6. Integrations and external dependencies
 Any EVM JSON-RPC endpoint (user-supplied). No other services. The `--honeypot` sim additionally requires
-an RPC that supports `eth_call` state overrides and Uniswap-V2/V3-style liquidity. Chains with defaults:
-ethereum, base, arbitrum, bsc (live-verified here), plus optimism, polygon (config defaults — verify or
-override). Addresses live in `src/chains.ts`, overridable via flags. solc is dev-time only (bytecode is
-pre-compiled + embedded).
+an RPC that supports `eth_call` state overrides and Uniswap-V2/V3-style liquidity. All six chains
+(ethereum, base, arbitrum, optimism, polygon, bsc) are live-verified here. Addresses live in
+`src/chains.ts`, overridable via flags. solc is dev-time only (bytecode is pre-compiled + embedded).
 
 ## 7. Configuration and kill switches
 `--rpc <url>` or `ETH_RPC_URL`. No kill switch (read-only tool).

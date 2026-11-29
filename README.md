@@ -45,12 +45,13 @@ Override any address with `--v2-router` / `--v3-router` / `--wrapped`.
 | base | ✓ | ✓ | ✅ |
 | arbitrum | ✓ | ✓ | ✅ |
 | bsc (PancakeSwap V2) | ✓ | — | ✅ |
-| optimism | — | ✓ | config default (verify / override) |
-| polygon | — | ✓ | config default (verify / override) |
+| optimism | — | ✓ | ✅ |
+| polygon | — | ✓ | ✅ |
 
-_Live-verified = this repo's author ran a real buy+sell on it (e.g. Ethereum USDC/PEPE via V3, Base
-USDbC via V3, Arbitrum USDC via V3, BSC CAKE via Pancake V2 — all ~0.5–0.6% round-trip = the pool fee).
-Non-verified chains ship best-known defaults; confirm them for your RPC or override._
+_Live-verified = this repo's author ran a real buy+sell on it: Ethereum (USDC/PEPE V3, LINK V2), Base
+(USDbC V3, USDC V2), Arbitrum (USDC V3, ARB V2), Optimism (OP/USDC V3), Polygon (USDC.e/WETH V3, bought
+with WMATIC), BSC (CAKE Pancake V2) — all ~0.5–0.6% round-trip = the pool fee. For any chain not listed,
+pass `--v3-router`/`--v2-router`/`--wrapped`._
 
 **Requires:** an RPC that supports `eth_call` state overrides (Geth/Erigon/Alchemy/Infura and many public
 nodes do). If the buy fails (no liquidity on the chosen DEX) the sim reports sellability **UNVERIFIED**
@@ -58,9 +59,9 @@ rather than a false pass.
 
 ## What it does NOT do (honest limits)
 
-- Honeypot sim covers **Uniswap V2 + V3** (and PancakeSwap V2 on BSC); other DEX families and
-  optimism/polygon defaults aren't live-verified here. The round-trip loss includes pool fees + slippage,
-  so the sell-tax estimate is approximate.
+- Honeypot sim covers **Uniswap V2 + V3** (and PancakeSwap V2 on BSC) across the 6 chains above; other
+  DEX families (PancakeSwap V3, Curve, …) aren't covered yet. The round-trip loss includes pool fees +
+  slippage, so the sell-tax estimate is approximate.
 - Without `--honeypot`, sellability is **unverified** and a token is never called "safe" on that basis alone.
 - The selector scan is a **cheap heuristic**: obfuscated/renamed powers can be missed, and a raw
   4-byte match can occasionally false-positive. Treat the result as a first filter.
