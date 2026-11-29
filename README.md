@@ -57,6 +57,17 @@ pass `--v3-router`/`--v2-router`/`--wrapped`._
 nodes do). If the buy fails (no liquidity on the chosen DEX) the sim reports sellability **UNVERIFIED**
 rather than a false pass.
 
+## Proving the 🔴 red path
+
+A real honeypot address gets rug-pulled/delisted, so it's a bad test dependency. Instead the red path is
+proven deterministically: [`fixtures/sim-returns.json`](fixtures/sim-returns.json) holds recorded
+simulator returns for each outcome, and [`test/fixtures.test.ts`](test/fixtures.test.ts) runs them
+through the **real** `decode → interpret → assess` pipeline — asserting 🔴 **danger** for the sell-revert
+(honeypot) and heavy-sell-tax cases, 🟢 for a clean sellable token, and 🟡 (never a false safe) when the
+buy fails. The sell-revert fixture is grounded in [`contracts/FixtureHoneypot.sol`](contracts/FixtureHoneypot.sol),
+a real, compilable honeypot pattern (buys succeed, sells revert). To check a live address you suspect:
+`rugcheck <addr> --rpc <url> --honeypot`.
+
 ## What it does NOT do (honest limits)
 
 - Honeypot sim covers **Uniswap V2 + V3** (and PancakeSwap V2 on BSC) across the 6 chains above; other
@@ -81,7 +92,7 @@ creation bytecode in `src/honeypot-bytecode.ts` (compiled from `contracts/Honeyp
 ## Develop
 
 ```bash
-npm test        # node:test — keccak vectors, selector scan, verdict rules, probe
+npm test        # node:test — keccak vectors, selectors, verdict rules, probe, honeypot sim, red-path fixtures
 npm run build   # tsc → dist/
 ```
 

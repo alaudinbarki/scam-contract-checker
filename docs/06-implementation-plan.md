@@ -23,7 +23,8 @@ CLI/library; revert via npm/git.
 Crowded (GoPlus/Token Sniffer/Honeypot.is) → compete on being free/fast/clean + the accumulated dataset. Adversarial contracts evolve → maintain the selector list.
 
 ## 7. Definition of done
-29/29 tests, tsc clean, live-verified: static checks vs USDT; honeypot sim buys+sells on Ethereum
+34/34 tests (incl. red-path fixtures proving decode→interpret→assess → 🔴 for sell-revert + high-tax,
+🟢 clean, 🟡 unverified), tsc clean, live-verified: static checks vs USDT; honeypot sim buys+sells on Ethereum
 (USDC/PEPE V3, LINK V2), Base (USDbC V3, USDC V2), Arbitrum (USDC V3, ARB V2), Optimism (OP/USDC V3),
 Polygon (USDC.e/WETH V3, bought with WMATIC), BSC (CAKE Pancake V2) — all ~0.5–0.6% round-trip = pool
 fee; ship-check clean. Met.

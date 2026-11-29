@@ -20,6 +20,11 @@ safe / caution / danger; no-code address (danger); RPC error (fatal, exit 1); ho
 ## 4. Transitions
 None (single-shot command).
 
+## 4a. Red-path proof (fixtures)
+`fixtures/sim-returns.json` + `test/fixtures.test.ts` drive recorded sim returns through the real
+decode→interpret→assess pipeline: sell-revert and heavy-tax → danger; clean → safe; buy-failed →
+unverified (never a false safe). Grounded in `contracts/FixtureHoneypot.sol` (a real honeypot pattern).
+
 ## 5. Edge cases that were actually found
 Public RPCs vary: some return HTTP 525 or require an API key; the CLI tries the given endpoint and errors
 clearly. A raw 4-byte selector match can false-positive (documented heuristic). `0x`/empty code → danger.
